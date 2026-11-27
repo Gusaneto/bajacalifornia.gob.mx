@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es-mx">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Verificación de Licencias - Baja California</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-image: url("images/escudoM2.png");
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: cover;
+            background-attachment: fixed;
+            background-color: #f5f5f5;
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        /* En teléfono: recorre el fondo hacia la izquierda para mostrar únicamente la parte izquierda de escudoM2.png */
+        @media (max-width: 767px) {
+            body {
+                background-position: left center;
+                background-size: auto 100%;
+                background-attachment: scroll;
+            }
+        }
+        #validationView {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            width: 100%;
+        }
+        #validationView.hidden {
+            display: none !important;
+        }
+        main {
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 15px 36px 15px;
+            width: 100%;
+        }
+        .titulo-validacion {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            color: #26292e;
+            text-align: center;
+            margin: 0 0 18px 0;
+            text-transform: uppercase;
+        }
+        /* Tarjeta central de 690px de ancho con proporciones exactas de la referencia */
+        .panel-custom {
+            width: 690px;
+            max-width: 100%;
+            margin: 0 auto;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            border-radius: 3px;
+            background-color: #ffffff;
+            border: 1px solid #d8d8d8;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Franja superior guinda (#5c2134) con logobcw.png a la izquierda y aguila.png a la derecha */
+        .panel-heading-custom {
+            background-color: #5c2134;
+            padding: 9px 18px;
+            min-height: 76px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        /* Franja media dorada (#ba9f68) */
+        .sub-header-custom {
+            background-color: #ba9f68;
+            color: #ffffff;
+            padding: 7px 14px;
+            text-align: center;
+            flex-shrink: 0;
+            line-height: 1.25;
+        }
+        /* Cuerpo blanco con distribución exacta en computadora */
+        .panel-body-custom {
+            background-color: #ffffff;
+            padding: 18px 26px 22px 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-sizing: border-box;
+        }
+        .fila-desktop {
+            display: flex;
+            align-items: flex-start;
+        }
+        .fila-dos-columnas .campo-item {
+            width: 50%;
+            padding-right: 14px;
+        }
+        .fila-dos-columnas .campo-item:last-child {
+            padding-right: 0;
+        }
+        .fila-fechas .campo-expedida {
+            width: 155px;
+            flex-shrink: 0;
+            padding-right: 12px;
+        }
+        .fila-fechas .campo-vence {
+            flex: 1 1 auto;
+        }
+        .campo-completo {
+            width: 100%;
+        }
+        .field-title {
+            display: block;
+            font-size: 11px;
+            color: #3f4348;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15px;
+            line-height: 1.25;
+            margin-bottom: 2px;
+        }
+        .control-label-custom {
+            display: block;
+            font-weight: 700;
+            font-size: 14px;
+            color: #181a1d;
+            margin: 0;
+            line-height: 1.25;
+        }
+        /* En celular: tarjeta vertical con datos en lista compacta, uno debajo del otro */
+        @media (max-width: 767px) {
+            .panel-custom {
+                width: 100%;
+                max-width: 390px;
+            }
+            .panel-body-custom {
+                padding: 16px 20px;
+                gap: 10px;
+            }
+            .fila-desktop,
+            .fila-dos-columnas,
+            .fila-fechas {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .fila-dos-columnas .campo-item,
+            .fila-fechas .campo-expedida,
+            .fila-fechas .campo-vence,
+            .campo-completo {
+                width: 100%;
+                flex: none;
+                padding-right: 0;
+            }
+        }
+        /* Barra inferior con línea superior #c3925a y fondo #30353b */
+        footer.bc-footer {
+            flex-shrink: 0;
+            width: 100%;
+            border-top: 4px solid #c3925a;
+            background-color: #30353b;
+            color: #ffffff;
+            padding: 12px 15px;
+            text-align: center;
+            font-size: 11.5px;
+            line-height: 1.45;
+        }
+        footer.bc-footer p {
+            margin: 1px 0;
+            color: #f3f4f6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= PANEL DE CONTROL (Página principal pública) ================= -->
+    <div id="adminPanel" class="min-h-screen bg-gray-100/95 flex items-center justify-center p-4 hidden">
+        <div class="max-w-xl w-full bg-white p-8 rounded-2xl shadow-xl border border-gray-200">
+            <div class="text-center mb-6">
+                <div class="bg-[#5c2134] p-3 rounded-lg inline-block mb-3">
+                    <img src="images/logobcw.png" class="h-10" alt="Baja California">
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">Panel de Configuración BC</h1>
+                <p class="text-sm text-gray-500 mt-1">Modifica los datos de la licencia y genera tu URL corta con token único.</p>
+            </div>
+
+            <form id="editorForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Número de Licencia</label>
+                    <input type="text" id="inputLicencia" value="BC202414052707" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#5c2134] focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Tipo de Licencia / Class</label>
+                    <input type="text" id="inputTipo" value="AUTOMOVILISTA" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#5c2134] focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Nombre Completo / Name</label>
+                    <input type="text" id="inputNombre" value="LEONARDO JESUS BOJORQUEZ LIERA" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#5c2134] focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Expedida / Issued</label>
+                        <input type="text" id="inputExpedida" value="14/05/2024" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#5c2134] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Vence / Expires On</label>
+                        <input type="text" id="inputVence" value="15/05/2029" placeholder="Ej. 15/05/2029 o PERMANENTE" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#5c2134] focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Estado de Licencia</label>
+                    <select id="inputEstado" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#5c2134] focus:outline-none">
+                        <option value="valida">LICENCIA VÁLIDA / VALID LICENSE</option>
+                        <option value="novalida">LICENCIA NO VÁLIDA / EXPIRED LICENSE</option>
+                    </select>
+                </div>
+
+                <button type="button" onclick="applyAndGenerate()" class="w-full bg-[#5c2134] hover:bg-[#461827] text-white font-bold py-3 rounded-lg transition shadow-md">
+                    Generar Validación (URL Corta)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= VISTA OFICIAL DE VALIDACIÓN BC ================= -->
+    <div id="validationView" class="hidden">
+        <main role="main">
+            <h3 id="lblEstadoTitulo" class="titulo-validacion">LICENCIA VÁLIDA / VALID LICENSE</h3>
+
+            <div class="panel-custom">
+                <!-- Encabezado con logos -->
+                <div class="panel-heading-custom">
+                    <img src="images/logobcw.png" style="width: 155px; height: 56px; object-fit: contain;" alt="Logo BC">
+                    <img src="images/aguila.png" style="width: 56px; height: 56px; object-fit: contain;" alt="Escudo">
+                </div>
+                
+                <!-- Subencabezado dorado -->
+                <div class="sub-header-custom">
+                    <span style="font-size: 11px;">Secretaría de Hacienda</span><br>
+                    <b style="font-size: 14px; letter-spacing: 0.25px;">LICENCIA DE CONDUCIR</b><br>
+                    <span style="font-size: 10.5px;">DRIVER'S LICENSE INFORMATION</span>
+                </div>
+
+                <!-- Cuerpo con medidas y espacios exactos de la referencia -->
+                <div class="panel-body-custom">
+                    <div class="fila-desktop fila-dos-columnas">
+                        <div class="campo-item">
+                            <span class="field-title">NÚMERO DE LICENCIA / LICENSE NUMBER:</span>
+                            <span class="control-label-custom" id="lblLicencia">BC202414052707</span>
+                        </div>
+                        <div class="campo-item">
+                            <span class="field-title">TIPO DE LICENCIA / CLASS:</span>
+                            <span class="control-label-custom" id="lblTipo">AUTOMOVILISTA</span>
+                        </div>
+                    </div>
+
+                    <div class="fila-desktop">
+                        <div class="campo-item campo-completo">
+                            <span class="field-title">NOMBRE / NAME:</span>
+                            <span class="control-label-custom" id="lblNombre">LEONARDO JESUS BOJORQUEZ LIERA</span>
+                        </div>
+                    </div>
+
+                    <div class="fila-desktop fila-fechas">
+                        <div class="campo-item campo-expedida">
+                            <span class="field-title">EXPEDIDA / ISSUED:</span>
+                            <span class="control-label-custom" id="lblExpedida">14/05/2024</span>
+                        </div>
+                        <div class="campo-item campo-vence">
+                            <span class="field-title">VENCE / EXPIRES ON:</span>
+                            <span class="control-label-custom" id="lblVence">15/05/2029</span>
+                        </div>
+                    </div>
+
+                    <!-- Nota para licencias permanentes -->
+                    <div id="notaPermanente" class="hidden" style="text-align: justify; margin-top: 2px;">
+                        <p style="color: #ba9f68; font-size: 10px; font-weight: 700; margin: 0; line-height: 1.25;">
+                            AL CONTAR CON UNA LICENCIA DE CONDUCIR PERMANENTE DEBERÁ REALIZAR LA ACTUALIZACIÓN DE DATOS UNA VEZ TRANSCURRIDO 5 AÑOS Y DENTRO DE LOS 90 DÍAS POSTERIORES A LA FECHA DE EXPEDICIÓN, DE LO CONTRARIO TENDRÁ QUE REALIZAR EL TRÁMITE DE REVALIDACIÓN.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer role="contentinfo" class="bc-footer">
+            <p>2026 ©</p>
+            <p>Versión App: 1.11.1.0 / Framework: 2.2.0.0</p>
+        </footer>
+    </div>
+
+    <script>
+        function generateShortToken() {
+            const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let token = '';
+            const array = new Uint8Array(8);
+            window.crypto.getRandomValues(array);
+            for (let i = 0; i < 8; i++) {
+                token += chars[array[i] % chars.length];
+            }
+            return token;
+        }
+
+        function encodeData(data) {
+            const jsonStr = JSON.stringify(data);
+            return btoa(encodeURIComponent(jsonStr))
+                .replace(/\+/g, '-')
+                .replace(/\//g, '_')
+                .replace(/=+$/, '');
+        }
+
+        function decodeData(token) {
+            try {
+                let base64 = token.replace(/-/g, '+').replace(/_/g, '/');
+                while (base64.length % 4) {
+                    base64 += '=';
+                }
+                const jsonStr = decodeURIComponent(atob(base64));
+                return JSON.parse(jsonStr);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const tokenParam = urlParams.get('token');
+
+        if (!tokenParam) {
+            document.getElementById('adminPanel').classList.remove('hidden');
+        } else {
+            const data = decodeData(tokenParam);
+            if (data) {
+                renderValidationView(data);
+            }
+            document.getElementById('validationView').classList.remove('hidden');
+        }
+
+        function applyAndGenerate() {
+            const dataObj = {
+                l: document.getElementById('inputLicencia').value,
+                t: document.getElementById('inputTipo').value,
+                n: document.getElementById('inputNombre').value,
+                e: document.getElementById('inputExpedida').value,
+                v: document.getElementById('inputVence').value,
+                s: document.getElementById('inputEstado').value,
+                r: generateShortToken()
+            };
+
+            const shortToken = encodeData(dataObj);
+            const newRelativePathQuery = window.location.pathname + '?token=' + shortToken;
+            history.pushState(null, '', newRelativePathQuery);
+
+            document.getElementById('adminPanel').classList.add('hidden');
+            renderValidationView(dataObj);
+            document.getElementById('validationView').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function renderValidationView(data) {
+            if (data.l) document.getElementById('lblLicencia').innerText = data.l;
+            if (data.t) document.getElementById('lblTipo').innerText = data.t;
+            if (data.n) document.getElementById('lblNombre').innerText = data.n;
+            if (data.e) document.getElementById('lblExpedida').innerText = data.e;
+            if (data.v) {
+                document.getElementById('lblVence').innerText = data.v;
+                if (data.v.trim().toUpperCase() === 'PERMANENTE') {
+                    document.getElementById('notaPermanente').classList.remove('hidden');
+                } else {
+                    document.getElementById('notaPermanente').classList.add('hidden');
+                }
+            }
+
+            const tituloEl = document.getElementById('lblEstadoTitulo');
+            if (data.s === 'novalida') {
+                tituloEl.innerHTML = '<span style="color: #b91c1c;">LICENCIA NO VÁLIDA / EXPIRED LICENSE</span>';
+            } else {
+                tituloEl.innerHTML = 'LICENCIA VÁLIDA / VALID LICENSE';
+            }
+        }
+    </script>
+</body>
+</html>
